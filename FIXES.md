@@ -79,6 +79,19 @@ tests, **not** golden-output diffing.
 - `pq_art_strings.json`/`images/blank.gif` (unused upstream) not carried over.
 - **Sprites**: original has none; additive layer (Ebiten + DCSS rltiles) — not in this CLI build.
 
+## Name / text spacing fixes
+
+- **Mayor Percival in City-Hall addresses your *player* name** (`name[1]`, e.g.
+  `vernon`) for `'X! Just the person…'` and `'You're a True Hero, X!'`.
+  Original addresses `name[0]`, a **separate randomly generated character name**
+  (`web_namegen`; peileppe stubbed `the young`); my local namegen would
+  otherwise show an unrelated random name, which read as a "name bug". Your
+  **player name** (`name[1]`) is what you enter at `Please enter your player
+  name>`; the **generated character name** (`name[0]`) still shows on the sheet
+  as `name[0] (Player: name[1])`. (Death message uses `name[1]`, as original.)
+- `MonsterGen` prey list spacing → `"X, Y and Z"`; `…Description + " This
+  monstrosity…"` (original had `magical beastsand` / `dawn.This`).
+
 ## Known remaining quirks (faithful, not fixed)
 
 - `pq_acidspray`,`pq_trip` apply **positive** debuffs (original).

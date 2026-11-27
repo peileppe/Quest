@@ -191,15 +191,16 @@ func MonsterGen(n int) any {
 			hw := pick("how")
 			pt := "its prey, which includes"
 			z := RandInt(1, 3)
-			pr := ""
-			if z > 1 {
-				for i := 0; i < z; i++ {
-					pr += Choice(filterOut(md["prey"], pr)) + ", "
-				}
-			} else {
-				pr = Choice(md["prey"])
+			var chosen []string
+			for i := 0; i < z; i++ {
+				chosen = append(chosen, Choice(filterOutNotIn(md["prey"], chosen)))
 			}
-			pr += "and " + Choice(filterOut(md["prey"], pr))
+			chosen = append(chosen, Choice(filterOutNotIn(md["prey"], chosen)))
+			pr := strings.Join(chosen, ", ")
+			// insert "and" before last element
+			if len(chosen) >= 2 {
+				pr = strings.Join(chosen[:len(chosen)-1], ", ") + " and " + chosen[len(chosen)-1]
+			}
 			desc = strings.Join([]string{desc1, "It " + hw + " " + pt + " " + pr + "."}, " ")
 		}
 		pt := "It attacks with"
@@ -244,6 +245,19 @@ func MonsterGen(n int) any {
 		return monster[0]
 	}
 	return monster
+}
+
+func filterOutNotIn(list, chosen []string) []string {
+	var out []string
+	for _, x := range list {
+		if !containsStr(chosen, x) {
+			out = append(out, x)
+		}
+	}
+	if len(out) == 0 {
+		return list
+	}
+	return out
 }
 
 func filterOut(list []string, s string) []string {

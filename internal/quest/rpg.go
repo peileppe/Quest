@@ -110,10 +110,10 @@ func (r *RPG) Questhall() {
 		if len(r.Quest.Artifact) > 1 {
 			artifact1 = strings.ToLower(r.Quest.Artifact[1])
 		}
-		msg1 := "In the City-Hall, Mayor Percival frets behind his desk. " + Ansi.Bold() + "'" + c.Name[0] + "! Just the person I was looking for. There's... something I need you to do. See, there are rumors of a horrible creature, called " + r.Quest.Name + ", roaming the dungeon. " + r.Quest.Description + "This monstrosity draws its power from " + artifact0 + ", " + artifact1 + " I need you to go into the dungeon, kill that beast, and bring back the artifact so my advisors can destroy it. The townspeople will be very grateful, and you'll receive a substantial reward! Now, get out of here and let me finish my paperwork.'" + Ansi.End()
+		msg1 := "In the City-Hall, Mayor Percival frets behind his desk. " + Ansi.Bold() + "'" + c.Name[1] + "! Just the person I was looking for. There's... something I need you to do. See, there are rumors of a horrible creature, called " + r.Quest.Name + ", roaming the dungeon. " + r.Quest.Description + " This monstrosity draws its power from " + artifact0 + ", " + artifact1 + " I need you to go into the dungeon, kill that beast, and bring back the artifact so my advisors can destroy it. The townspeople will be very grateful, and you'll receive a substantial reward! Now, get out of here and let me finish my paperwork.'" + Ansi.End()
 		SendToConsole(WordWrap(msg1, 70) + "\n")
 	} else if c.QuestStatus == "complete" {
-		SendToConsole("Mayor Percival looks up excitedly. " + Ansi.Bold() + "'You have it! Well, thank my lucky stars. You're a True Hero, " + c.Name[0] + "!'" + Ansi.End() + "\n")
+		SendToConsole("Mayor Percival looks up excitedly. " + Ansi.Bold() + "'You have it! Well, thank my lucky stars. You're a True Hero, " + c.Name[1] + "!'" + Ansi.End() + "\n")
 		exp := 5 * (r.QuestLevel - 1)
 		gold := int(RandFloat()*2+1) * exp
 		SendToConsole("You gain " + strconv.Itoa(exp) + " experience and " + strconv.Itoa(gold) + " gp!\n")
