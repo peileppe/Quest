@@ -1,21 +1,90 @@
 package quest
 
 import (
-	"bufio"
-	"fmt"
+	"io"
 	"os"
 	"sort"
 	"strings"
+
+	"github.com/chzyer/readline"
 )
 
 // ---- terminal I/O (pq_utilities.get_user_input / choose_from_list / confirm_quit / pq_help) ----
+//
+// Line editing + history via github.com/chzyer/readline (the original used
+// Python's `readline`): LEFT/RIGHT edit, UP/DOWN recall command history,
+// Home/End/Ctrl-A/Ctrl-E/Ctrl-K/Ctrl-W/Ctrl-U, TAB completion, persistent
+// history file. (Original Python `readline` gave up/down history + left/right
+// editing + TAB; my earlier bufio reader passed arrow-key escapes through.)
 
-var stdinReader = bufio.NewReader(os.Stdin)
+var rl *readline.Instance
 
-func readLine() string {
-	line, err := stdinReader.ReadString('\n')
-	if err != nil && line == "" {
+func historyFilePath() string {
+	dir := SaveDir()
+	return dir + "/.quest_history"
+}
+
+func ensureRL() {
+	if rl != nil {
+		return
+	}
+	rl, _ = readline.NewEx(&readline.Config{
+		Prompt:            "",
+		HistoryFile:       historyFilePath(),
+		HistoryLimit:      1000,
+		HistorySearchFold: true,
+	})
+	if rl == nil {
+		rl, _ = readline.New("")
+	}
+}
+
+// CloseInput closes the readline instance (persist history).
+func CloseInput() {
+	if rl != nil {
+		_ = rl.Close()
+		rl = nil
+	}
+}
+
+// prefixCompleter restores original PQ_Completer TAB completion against options.
+type prefixCompleter struct{ options []string }
+
+func (c prefixCompleter) Do(line []rune, pos int) (newLine [][]rune, length int) {
+	if pos <= 0 {
+		return
+	}
+	start := pos
+	for start > 0 && line[start-1] != ' ' {
+		start--
+	}
+	word := string(line[start:pos])
+	for _, o := range c.options {
+		if strings.HasPrefix(strings.ToLower(o), strings.ToLower(word)) {
+			newLine = append(newLine, []rune(o[len(word):]))
+		}
+	}
+	length = len(word)
+	return
+}
+
+func readLineEditing(prompt string, completionOptions []string) string {
+	ensureRL()
+	rl.SetPrompt(prompt)
+	if completionOptions != nil && rl.Config != nil {
+		rl.Config.AutoComplete = prefixCompleter{options: completionOptions}
+	}
+	line, err := rl.Readline()
+	if err == io.EOF {
+		SendToConsole("\n")
+		CloseInput()
 		os.Exit(0) // EOF on stdin -> exit cleanly (original raises EOFError)
+	}
+	if err == readline.ErrInterrupt { // Ctrl-C
+		return ""
+	}
+	if err != nil {
+		return ""
 	}
 	return strings.TrimRight(line, "\r\n")
 }
@@ -23,9 +92,9 @@ func readLine() string {
 // ConfirmQuit asks to confirm; exits on yes.
 func ConfirmQuit() {
 	SendToConsole("Remember that your last save was the last time you rested.\n")
-	fmt.Print(Ansi.Bold() + "Are you sure you want to quit (y/n)? " + Ansi.End())
-	choice := readLine()
+	choice := readLineEditing(Ansi.Bold()+"Are you sure you want to quit (y/n)? "+Ansi.End(), nil)
 	if containsStr([]string{"y", "yes", "quit"}, strings.ToLower(strings.TrimSpace(choice))) {
+		CloseInput()
 		os.Exit(0)
 	}
 }
@@ -41,8 +110,9 @@ func GetUserInput(prompt string, character *Character, options []string) string 
 		lowered[i] = strings.ToLower(o)
 	}
 
-	fmt.Print(Ansi.Bold() + prompt + Ansi.End())
-	userInput := readLine()
+	// completion candidates (original PQ_Completer): options + always-allowed + sheet/equip
+	completion := append(append([]string{}, opts...), "sheet", "equip", "help")
+	userInput := readLineEditing(Ansi.Bold()+prompt+Ansi.End(), completion)
 
 	has := func(name string) bool { return containsStr(lowered, name) }
 	li := strings.ToLower(strings.TrimSpace(userInput))

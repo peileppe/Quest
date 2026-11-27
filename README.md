@@ -15,7 +15,7 @@ go build -o quest ./cmd/quest
 ./quest
 ```
 
-Or `go run ./cmd/quest`. Requires Go 1.27+. No network, no external services.
+Or `go run ./cmd/quest`. Requires Go 1.27+. No runtime network or external services.
 
 - Startup **banner** + welcome; enter a player name.
 - **Character gen:** race, class, feat(s) (`random` allowed); local name
@@ -53,7 +53,7 @@ internal/data/*.json  pq_*.json content from Percival's Quest
 | `combat.go` | `PQ_Combat`, `remove_expired` |
 | `puzzle.go` | `PQ_Puzzle` |
 | `rpg.go` | `PQ_RPG` (questhall/shop/shrine/explore/…) |
-| `io.go` | `choose_from_list`, `get_user_input`, `confirm_quit`, `pq_help` (readline→plain; tab-complete not ported) |
+| `io.go` | `choose_from_list`, `get_user_input`, `confirm_quit`, `pq_help`; **readline**: ←/→ edit, ↑/↓ history, TAB completion, persistent `saves/.quest_history` |
 | `save.go` | `save`/`load`, `pq_save.listSave/writeSave`; **shelve→JSON** |
 
 ## Semantics
