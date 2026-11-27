@@ -123,7 +123,10 @@ func (c *Character) Chargen(player string) {
 
 // Chargenerate fills a character. Local namegen (original used web_namegen; fork stubbed 'the young').
 func (c *Character) Chargenerate(race, clas string, feats []string, player string) {
-	c.Name = [2]string{strings.ReplaceAll(CharacterName(), "\n", " "), player}
+	// Your *name* is what you entered; no separate random "character name".
+	// (Original generated name[0] via web_namegen + kept player name[1];
+	// peileppe stubbed name[0]='the young'. That produced confusing extra names.)
+	c.Name = [2]string{player, player}
 	c.Level = [2]int{0, 1}
 	c.RaceClass = [2]string{race, clas}
 	c.Loot.GP = 0

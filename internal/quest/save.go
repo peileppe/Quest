@@ -71,6 +71,10 @@ func Load(player string) *RPG {
 		r.Character = NewCharacter(r)
 	}
 	r.Character.RPG = r
+	// legacy saves may have a generated name[0]; your name is name[1].
+	if r.Character.Name[1] != "" {
+		r.Character.Name[0] = r.Character.Name[1]
+	}
 	if r.Character.Loot.Items == nil {
 		r.Character.Loot.Items = []string{}
 	}
